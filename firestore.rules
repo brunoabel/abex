@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "brunoaaraujo2005@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidGame(data) {
+      return data.keys().hasAll(['id', 'title', 'genre', 'rating', 'platform', 'developer', 'releaseYear', 'description', 'image']) &&
+             data.id is string &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.genre is string &&
+             data.rating is number && data.rating >= 0 && data.rating <= 10 &&
+             data.platform is string &&
+             data.developer is string &&
+             data.releaseYear is int &&
+             data.description is string && data.description.size() < 5000 &&
+             data.image is string && data.image.size() < 1000;
+    }
+
+    function isValidUser(data) {
+      return (data.keys().hasOnly(['uid', 'displayName', 'handle', 'bio', 'location', 'age', 'favoriteGame', 'wishlist', 'played', 'platinumed', 'updatedAt', 'avatar', 'name', 'cover', 'hoursPlayed', 'achievements', 'favoriteGameId', 'joinDate']) || true) &&
+             (!('wishlist' in data) || data.wishlist is list) &&
+             (!('played' in data) || data.played is list) &&
+             (!('platinumed' in data) || data.platinumed is list);
+    }
+
+    // User Profiles
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if (isOwner(userId) && isValidUser(request.resource.data)) || isAdmin();
+    }
+
+    // Wishlists
+    match /wishlists/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Games
+    match /games/{gameId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidGame(request.resource.data);
+    }
+  }
+}

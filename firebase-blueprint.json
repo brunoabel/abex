@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Player profile information and game tracking",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string" },
+        "handle": { "type": "string" },
+        "bio": { "type": "string" },
+        "location": { "type": "string" },
+        "age": { "type": "number" },
+        "favoriteGame": { "type": "string" },
+        "wishlist": { "type": "array", "items": { "type": "string" } },
+        "played": { "type": "array", "items": { "type": "string" } },
+        "platinumed": { "type": "array", "items": { "type": "string" } },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid"]
+    },
+    "Wishlist": {
+      "title": "Wishlist",
+      "description": "User's wishlisted games",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "gameIds": { "type": "array", "items": { "type": "string" } },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "gameIds"]
+    },
+    "Game": {
+      "title": "Game",
+      "description": "Game information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "genre": { "type": "string" },
+        "rating": { "type": "number" },
+        "platform": { "type": "string" },
+        "developer": { "type": "string" },
+        "releaseYear": { "type": "integer" },
+        "description": { "type": "string" },
+        "image": { "type": "string" }
+      },
+      "required": ["id", "title", "genre", "rating", "platform", "developer", "releaseYear", "description", "image"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents"
+    },
+    "/wishlists/{userId}": {
+      "schema": "Wishlist",
+      "description": "User wishlist documents"
+    },
+    "/games/{gameId}": {
+      "schema": "Game",
+      "description": "Game data documents"
+    }
+  }
+}
